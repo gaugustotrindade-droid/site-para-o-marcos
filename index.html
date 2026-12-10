@@ -351,6 +351,12 @@
                 <option value="Vespasiano">Vespasiano</option>
                 <option value="Confins">Confins</option>
                 <option value="Lagoa Santa">Lagoa Santa</option>
+                <option value="Pedro Leopoldo">Pedro Leopoldo</option>
+                <option value="Ribeirão das Neves">Ribeirão das Neves</option>
+                <option value="Contagem">Contagem</option>
+                <option value="Betim">Betim</option>
+                <option value="Nova Lima">Nova Lima</option>
+                <option value="Sabará">Sabará</option>
                 <option value="Grande BH">Outra cidade (Grande BH)</option>
               </select>
               <input type="text" id="quote-neighborhood" class="form-input" placeholder="Bairro" aria-label="Bairro">
@@ -405,80 +411,18 @@
           </div>
 
           <div class="map-viewport">
-            <svg class="map-svg" viewBox="0 0 420 340" role="img" aria-label="Mapa animado do Brasil aproximando até Belo Horizonte, Santa Luzia, Vespasiano, Confins e Lagoa Santa">
-              <defs>
-                <radialGradient id="map-glow" cx="50%" cy="50%" r="55%">
-                  <stop offset="0%" stop-color="#274335" stop-opacity="0.95"/>
-                  <stop offset="100%" stop-color="#14221B" stop-opacity="1"/>
-                </radialGradient>
-              </defs>
-              <rect width="420" height="340" fill="url(#map-glow)"/>
-
-              <!-- Minimalist Brazil + Minas Gerais zoom group -->
-              <g class="map-world">
-                <!-- Stylized minimalist Brazil outline -->
-                <path
-                  class="map-br-outline"
-                  d="M162 24 L194 26 L222 36 L242 58 L272 72 L308 82 L334 98 L342 120 L330 148 L324 176 L312 206 L296 228 L266 244 L246 268 L234 294 L212 318 L192 296 L198 264 L182 238 L164 214 L144 188 L112 174 L86 156 L80 124 L98 92 L124 66 L146 44 Z"
-                />
-                <!-- Minas Gerais highlighted -->
-                <path
-                  class="map-mg-shape"
-                  d="M254 172 L292 172 L306 192 L300 214 L282 226 L256 226 L236 210 L244 188 Z"
-                />
-                <!-- Beacon on Grande BH before zoom -->
-                <circle class="map-br-beacon" cx="272" cy="206" r="4"/>
-              </g>
-
-              <!-- Zoomed Grande BH / Vetor Norte connecting routes -->
-              <g class="map-region-detail" aria-hidden="true">
-                <!-- Subtle regional halo -->
-                <circle cx="215" cy="175" r="138" fill="none" stroke="rgba(247,244,236,0.06)" stroke-width="1"/>
-                <circle cx="215" cy="175" r="92" fill="none" stroke="rgba(247,244,236,0.08)" stroke-width="1"/>
-                <!-- Main Vetor Norte / MG-010 & MG-424 lines linking the 5 cities -->
-                <path class="map-road map-road--main" d="M160 258 L172 160 L143 82"/>
-                <path class="map-road map-road--main" d="M172 160 L273 95"/>
-                <path class="map-road" d="M160 258 L302 194 L273 95"/>
-                <path class="map-road" d="M143 82 L273 95"/>
-                <path class="map-road" d="M172 160 L302 194"/>
-              </g>
+            <svg id="region-map-svg" class="map-svg" viewBox="0 0 560 440" role="img" aria-label="Mapa do Brasil aproximando até as silhuetas dos municípios da Grande BH atendidos pela Empreiteira JPS">
+              <g class="map-world" id="map-world"></g>
+              <g class="map-munis-layer" id="map-munis-layer"></g>
             </svg>
-
-            <!-- Crisp City Dots + Labels directly above each dot -->
-            <div class="map-pins-overlay">
-              <button type="button" class="map-pin map-pin--main" style="left: 38%; top: 76%;" data-map-city="Belo Horizonte">
-                <span class="map-pin-label">Belo Horizonte</span>
-                <span class="map-pin-dot"></span>
-              </button>
-
-              <button type="button" class="map-pin" style="left: 72%; top: 57%;" data-map-city="Santa Luzia">
-                <span class="map-pin-label">Santa Luzia</span>
-                <span class="map-pin-dot"></span>
-              </button>
-
-              <button type="button" class="map-pin" style="left: 41%; top: 47%;" data-map-city="Vespasiano">
-                <span class="map-pin-label">Vespasiano</span>
-                <span class="map-pin-dot"></span>
-              </button>
-
-              <button type="button" class="map-pin" style="left: 34%; top: 24%;" data-map-city="Confins">
-                <span class="map-pin-label">Confins</span>
-                <span class="map-pin-dot"></span>
-              </button>
-
-              <button type="button" class="map-pin" style="left: 65%; top: 28%;" data-map-city="Lagoa Santa">
-                <span class="map-pin-label">Lagoa Santa</span>
-                <span class="map-pin-dot"></span>
-              </button>
-            </div>
           </div>
         </div>
 
         <div class="region-copy">
           <span class="eyebrow">Onde Atendemos</span>
-          <h2 id="regions-heading">Atendimento rápido em toda a Grande BH e Vetor Norte</h2>
+          <h2 id="regions-heading">Atendimento em BH, Vetor Norte e toda a Grande BH</h2>
           <p>
-            Toque na sua cidade para destacar no mapa ou selecione direto no orçamento acima. Também atendemos cidades vizinhas sob consulta.
+            Toque em qualquer município no mapa ou abaixo para destacar a região e já selecionar no seu orçamento. Também atendemos cidades vizinhas sob consulta.
           </p>
 
           <div class="region-city-buttons">
@@ -487,7 +431,13 @@
             <button type="button" class="region-city-btn" data-select-city="Vespasiano">Vespasiano</button>
             <button type="button" class="region-city-btn" data-select-city="Confins">Confins</button>
             <button type="button" class="region-city-btn" data-select-city="Lagoa Santa">Lagoa Santa</button>
-            <button type="button" class="region-city-btn" data-select-city="Grande BH">E outras regiões</button>
+            <button type="button" class="region-city-btn" data-select-city="Pedro Leopoldo">Pedro Leopoldo</button>
+            <button type="button" class="region-city-btn" data-select-city="Ribeirão das Neves">Ribeirão das Neves</button>
+            <button type="button" class="region-city-btn" data-select-city="Contagem">Contagem</button>
+            <button type="button" class="region-city-btn" data-select-city="Betim">Betim</button>
+            <button type="button" class="region-city-btn" data-select-city="Nova Lima">Nova Lima</button>
+            <button type="button" class="region-city-btn" data-select-city="Sabará">Sabará</button>
+            <button type="button" class="region-city-btn" data-select-city="Grande BH">E outras cidades</button>
           </div>
 
           <a href="#orcamento" class="btn btn--whatsapp" data-wa-direct id="region-cta-wa">
@@ -588,6 +538,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="map-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

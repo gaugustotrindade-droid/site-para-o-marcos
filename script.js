@@ -536,12 +536,105 @@ const SERVICE_CATALOG = [
     });
   }
 
-  // Animated Minimalist Map: Brasil -> Minas Gerais -> Grande BH & Cities
+  // Animated Official IBGE Map: Brasil (27 UFs) -> Minas Gerais -> 11 Municipal Silhouettes
   function initRegionMap() {
     const mapCard = document.getElementById('animated-map-card');
     const stageBadge = document.getElementById('map-stage-badge');
     const replayBtn = document.getElementById('map-replay-btn');
-    if (!mapCard) return;
+    const worldGroup = document.getElementById('map-world');
+    const munisLayer = document.getElementById('map-munis-layer');
+    const mapData = window.JPS_MAP_DATA;
+    if (!mapCard || !worldGroup || !munisLayer || !mapData) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
+      return node;
+    };
+
+    // 1. Render all 27 Brazilian states (Minas Gerais highlighted on top)
+    const sortedStates = [...mapData.br_states].sort((a, b) => Number(a.is_mg) - Number(b.is_mg));
+    sortedStates.forEach((uf) => {
+      worldGroup.appendChild(
+        el('path', {
+          d: uf.d,
+          class: uf.is_mg ? 'map-uf map-uf--mg' : 'map-uf',
+        })
+      );
+    });
+
+    // Beacon dot on Belo Horizonte inside Minas Gerais
+    const [bhX, bhY] = mapData.bh_on_br;
+    worldGroup.appendChild(el('circle', { cx: bhX, cy: bhY, r: 4.5, class: 'map-br-beacon' }));
+
+    // 2. Render 11 interlocking municipal silhouettes (shapes first, then dots & labels on top)
+    const shapesGroup = el('g', { class: 'muni-shapes-group' });
+    const pinsGroup = el('g', { class: 'muni-pins-group' });
+
+    mapData.munis.forEach((m) => {
+      const shape = el('path', {
+        d: m.d,
+        class: m.main ? 'muni-shape muni-shape--main' : 'muni-shape',
+        'data-muni-shape': m.name,
+      });
+      shape.addEventListener('click', () => selectCity(m.name));
+      shapesGroup.appendChild(shape);
+    });
+
+    mapData.munis.forEach((m, idx) => {
+      const g = el('g', {
+        class: m.main ? 'muni-pin-group muni-pin-group--main' : 'muni-pin-group',
+        'data-muni-pin': m.name,
+        style: `transition-delay: ${(idx * 0.09).toFixed(2)}s;`,
+      });
+
+      // Subtle dashed connector line from dot to label pill
+      const dist = Math.hypot(m.lx - m.cx, m.ly - m.cy);
+      if (dist > 24) {
+        g.appendChild(
+          el('line', {
+            x1: m.cx,
+            y1: m.cy,
+            x2: m.lx,
+            y2: m.ly + 10,
+            class: 'muni-leader',
+          })
+        );
+      }
+
+      // Pulse ring + dot at real municipal centroid
+      g.appendChild(el('circle', { cx: m.cx, cy: m.cy, r: m.main ? 6.5 : 5, class: 'muni-pulse' }));
+      g.appendChild(el('circle', { cx: m.cx, cy: m.cy, r: m.main ? 5.5 : 4.2, class: 'muni-dot' }));
+
+      // Label pill above the dot
+      const pillW = Math.round(m.name.length * 6.6 + 18);
+      const pillH = 21;
+      g.appendChild(
+        el('rect', {
+          x: (m.lx - pillW / 2).toFixed(1),
+          y: (m.ly - pillH / 2).toFixed(1),
+          width: pillW,
+          height: pillH,
+          rx: 10.5,
+          class: 'muni-label-bg',
+        })
+      );
+
+      const txt = el('text', {
+        x: m.lx,
+        y: m.ly,
+        class: 'muni-label-text',
+      });
+      txt.textContent = m.name;
+      g.appendChild(txt);
+
+      g.addEventListener('click', () => selectCity(m.name));
+      pinsGroup.appendChild(g);
+    });
+
+    munisLayer.appendChild(shapesGroup);
+    munisLayer.appendChild(pinsGroup);
 
     let timers = [];
     let hasPlayedOnce = false;
@@ -556,35 +649,36 @@ const SERVICE_CATALOG = [
       mapCard.classList.remove('is-zooming', 'is-zoomed', 'show-pins');
       if (stageBadge) stageBadge.textContent = 'Brasil';
 
-      // Force reflow so replaying restarts CSS transition cleanly
       void mapCard.offsetWidth;
 
       timers.push(
         setTimeout(() => {
           mapCard.classList.add('is-zooming');
           if (stageBadge) stageBadge.textContent = 'Minas Gerais';
-        }, 550)
+        }, 650)
       );
 
       timers.push(
         setTimeout(() => {
           mapCard.classList.add('is-zoomed');
           if (stageBadge) stageBadge.textContent = 'Aproximando · Grande BH';
-        }, 950)
+        }, 1150)
       );
 
       timers.push(
         setTimeout(() => {
           mapCard.classList.add('show-pins');
-          if (stageBadge) stageBadge.textContent = 'Grande BH & Vetor Norte';
-        }, 2150)
+          if (stageBadge) stageBadge.textContent = 'Grande BH & Vetor Norte (11 municípios)';
+        }, 2350)
       );
     }
 
-    // Highlight city pin & sync with quote city selector
     function selectCity(cityName) {
-      document.querySelectorAll('[data-map-city]').forEach((pin) => {
-        pin.classList.toggle('is-highlighted', pin.dataset.mapCity === cityName);
+      document.querySelectorAll('[data-muni-shape]').forEach((s) => {
+        s.classList.toggle('is-highlighted', s.getAttribute('data-muni-shape') === cityName);
+      });
+      document.querySelectorAll('[data-muni-pin]').forEach((p) => {
+        p.classList.toggle('is-highlighted', p.getAttribute('data-muni-pin') === cityName);
       });
       document.querySelectorAll('[data-select-city]').forEach((btn) => {
         btn.classList.toggle('is-highlighted', btn.dataset.selectCity === cityName);
@@ -600,10 +694,6 @@ const SERVICE_CATALOG = [
       }
       showToast(`Região selecionada: ${cityName}`);
     }
-
-    document.querySelectorAll('[data-map-city]').forEach((pin) => {
-      pin.addEventListener('click', () => selectCity(pin.dataset.mapCity));
-    });
 
     document.querySelectorAll('[data-select-city]').forEach((btn) => {
       btn.addEventListener('click', () => selectCity(btn.dataset.selectCity));
@@ -624,7 +714,7 @@ const SERVICE_CATALOG = [
             }
           });
         },
-        { threshold: 0.3 }
+        { threshold: 0.25 }
       );
       observer.observe(mapCard);
     } else {
