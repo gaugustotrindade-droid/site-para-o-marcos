@@ -990,6 +990,325 @@ h3 {
 }
 
 /* ==========================================================================
+   Animated Service Area Map (Brasil -> Grande BH)
+   ========================================================================== */
+.region-map-section {
+  padding-block: var(--section-py);
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.region-map-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  align-items: center;
+}
+
+.map-card {
+  position: relative;
+  background-color: var(--bg-dark);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(247, 244, 236, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 0.95rem;
+  background-color: rgba(17, 29, 23, 0.96);
+  border-bottom: 1px solid rgba(247, 244, 236, 0.1);
+}
+
+.map-stage-badge {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-warm-light);
+  background-color: rgba(232, 158, 114, 0.1);
+  border: 1px solid rgba(232, 158, 114, 0.35);
+  padding: 0.3rem 0.68rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--t-fast), transform var(--t-fast);
+}
+
+.map-replay-btn:hover {
+  background-color: rgba(232, 158, 114, 0.2);
+  transform: translateY(-1px);
+}
+
+.map-viewport {
+  position: relative;
+  aspect-ratio: 420 / 340;
+  width: 100%;
+  overflow: hidden;
+}
+
+.map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Camera zoom from full Brazil silhouette into Minas Gerais / Grande BH */
+.map-world {
+  transform-box: view-box;
+  transform-origin: 272px 206px;
+  transform: scale(1) translate(0px, 0px);
+  transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+}
+
+.map-card.is-zoomed .map-world {
+  transform: scale(5.6) translate(-12px, -6px);
+  opacity: 0.24;
+}
+
+.map-br-outline {
+  fill: #243C30;
+  stroke: rgba(247, 244, 236, 0.28);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.map-mg-shape {
+  fill: rgba(232, 158, 114, 0.24);
+  stroke: var(--accent-warm-light);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill 0.6s ease;
+}
+
+.map-card.is-zooming .map-mg-shape,
+.map-card.is-zoomed .map-mg-shape {
+  fill: rgba(232, 158, 114, 0.42);
+}
+
+.map-br-beacon {
+  fill: var(--accent-warm-light);
+  transition: opacity 0.4s ease;
+}
+
+.map-card.is-zoomed .map-br-beacon {
+  opacity: 0;
+}
+
+/* Zoomed Grande BH / Vetor Norte minimalist road & contour layer */
+.map-region-detail {
+  opacity: 0;
+  transform-origin: center;
+  transform: scale(0.92);
+  transition: opacity 0.85s ease 0.55s, transform 1s var(--ease-out) 0.45s;
+}
+
+.map-card.is-zoomed .map-region-detail {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.map-road {
+  fill: none;
+  stroke: rgba(247, 244, 236, 0.18);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 5 5;
+}
+
+.map-road--main {
+  stroke: rgba(232, 158, 114, 0.35);
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+}
+
+/* City Pins Overlay (dot + label directly above dot) */
+.map-pins-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.map-pin-label {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-on-dark);
+  background-color: rgba(17, 29, 23, 0.9);
+  border: 1px solid rgba(247, 244, 236, 0.22);
+  padding: 0.24rem 0.6rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  margin-bottom: 0.38rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out),
+    background-color var(--t-fast), border-color var(--t-fast);
+}
+
+.map-pin-dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--accent-warm-light);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(232, 158, 114, 0.25);
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 0.35s var(--ease-out), transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.map-pin--main .map-pin-dot {
+  width: 14px;
+  height: 14px;
+  background-color: #29A867;
+  box-shadow: 0 0 0 4px rgba(41, 168, 103, 0.28);
+}
+
+.map-pin-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  color: var(--accent-warm-light);
+  opacity: 0;
+}
+
+.map-pin--main .map-pin-dot::after {
+  color: #4AD18C;
+}
+
+.map-card.show-pins .map-pin-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.map-card.show-pins .map-pin-label {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.map-card.show-pins .map-pin-dot::after {
+  animation: map-ripple 2.4s ease-out infinite;
+}
+
+/* Staggered pop-in per city */
+.map-pin:nth-child(1) .map-pin-dot,
+.map-pin:nth-child(1) .map-pin-label { transition-delay: 0.05s; }
+.map-pin:nth-child(2) .map-pin-dot,
+.map-pin:nth-child(2) .map-pin-label { transition-delay: 0.22s; }
+.map-pin:nth-child(3) .map-pin-dot,
+.map-pin:nth-child(3) .map-pin-label { transition-delay: 0.38s; }
+.map-pin:nth-child(4) .map-pin-dot,
+.map-pin:nth-child(4) .map-pin-label { transition-delay: 0.54s; }
+.map-pin:nth-child(5) .map-pin-dot,
+.map-pin:nth-child(5) .map-pin-label { transition-delay: 0.70s; }
+
+.map-pin.is-highlighted .map-pin-label,
+.map-pin:hover .map-pin-label {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-warm-light);
+  color: #FFFFFF;
+}
+
+@keyframes map-ripple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.region-copy h2 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  margin-bottom: 0.75rem;
+}
+
+.region-copy p {
+  font-size: 0.96rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.region-city-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.region-city-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  padding: 0.48rem 0.85rem;
+  border-radius: var(--radius-full);
+  transition: all var(--t-fast);
+}
+
+.region-city-btn::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+}
+
+.region-city-btn:hover,
+.region-city-btn.is-highlighted {
+  background-color: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--text-on-dark);
+}
+
+.region-city-btn:hover::before,
+.region-city-btn.is-highlighted::before {
+  background-color: var(--accent-warm-light);
+}
+
+/* ==========================================================================
    Bottom Compact Band: Quick FAQ + Instagram / Direct CTA
    ========================================================================== */
 .bottom-band {
@@ -1209,6 +1528,7 @@ h3 {
 @media (max-width: 1024px) {
   .hero-grid,
   .briefing-layout,
+  .region-map-layout,
   .bottom-grid {
     grid-template-columns: 1fr;
   }
@@ -1260,6 +1580,11 @@ h3 {
   .briefing-item {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .map-pin-label {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.48rem;
   }
 
   .floating-wa-label {

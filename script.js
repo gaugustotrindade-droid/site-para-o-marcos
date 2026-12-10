@@ -1,5 +1,5 @@
 /**
- * Empreiteira JPS — Marcos Vinicius (v2: Dinâmica & Direta ao Ponto)
+ * Empreiteira JPS — Marcos Vinicius (v2: Dinâmica, Direta e com Mapa Animado)
  */
 const SITE_CONFIG = {
   brandName: 'Empreiteira JPS',
@@ -7,7 +7,7 @@ const SITE_CONFIG = {
   whatsappNumber: '5531996342851',
 };
 
-const BRIEFING_CATALOG = [
+const SERVICE_CATALOG = [
   // Elétrica & LED
   {
     id: 'chuveiro',
@@ -40,7 +40,7 @@ const BRIEFING_CATALOG = [
     step: 1,
     defaultQty: 3,
     unitPrice: 250,
-    note: 'ref. R$ 250 / metro linear',
+    note: 'ref. R$ 250 / metro',
   },
   {
     id: 'led_fixacao',
@@ -51,7 +51,7 @@ const BRIEFING_CATALOG = [
     step: 1,
     defaultQty: 3,
     unitPrice: 150,
-    note: 'ref. R$ 150 / metro linear',
+    note: 'ref. R$ 150 / metro',
   },
   {
     id: 'eletrica_geral',
@@ -62,7 +62,7 @@ const BRIEFING_CATALOG = [
     step: 1,
     defaultQty: 2,
     unitPrice: null,
-    note: 'sob avaliação por ponto',
+    note: 'valor por ponto',
   },
 
   // Hidráulica
@@ -86,7 +86,7 @@ const BRIEFING_CATALOG = [
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    note: 'sob avaliação',
+    note: 'valor conforme o reparo',
   },
 
   // Marcenaria
@@ -156,7 +156,7 @@ const BRIEFING_CATALOG = [
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    note: 'proposta fechada',
+    note: 'valor fechado',
   },
 
   // Reparos Gerais
@@ -191,7 +191,7 @@ const BRIEFING_CATALOG = [
   let activeTab = 'eletrica';
   let toastTimer = null;
 
-  const catalogById = new Map(BRIEFING_CATALOG.map((item) => [item.id, item]));
+  const catalogById = new Map(SERVICE_CATALOG.map((item) => [item.id, item]));
 
   function formatBRL(v) {
     return v.toLocaleString('pt-BR', {
@@ -255,12 +255,12 @@ const BRIEFING_CATALOG = [
     }
   }
 
-  function renderBriefingItems() {
-    const container = document.getElementById('briefing-items-list');
+  function renderQuoteItems() {
+    const container = document.getElementById('quote-items-list');
     if (!container) return;
     container.innerHTML = '';
 
-    BRIEFING_CATALOG.filter((item) => item.category === activeTab).forEach((item) => {
+    SERVICE_CATALOG.filter((item) => item.category === activeTab).forEach((item) => {
       const qty = selectedItems.get(item.id) || 0;
       const isSelected = qty > 0;
 
@@ -324,7 +324,7 @@ const BRIEFING_CATALOG = [
         const add = document.createElement('button');
         add.type = 'button';
         add.className = 'add-item-btn';
-        add.id = `brief-add-${item.id}`;
+        add.id = `add-item-${item.id}`;
         add.textContent = '+ Incluir';
         add.addEventListener('click', () => {
           selectedItems.set(item.id, item.defaultQty);
@@ -355,7 +355,7 @@ const BRIEFING_CATALOG = [
 
     if (selectedItems.size > 0) {
       lines.push('');
-      BRIEFING_CATALOG.forEach((item) => {
+      SERVICE_CATALOG.forEach((item) => {
         const qty = selectedItems.get(item.id);
         if (!qty) return;
         const qLabel = formatQty(item, qty);
@@ -378,7 +378,7 @@ const BRIEFING_CATALOG = [
   }
 
   function syncAll() {
-    renderBriefingItems();
+    renderQuoteItems();
 
     // Sync clickable price tiles
     document.querySelectorAll('[data-quick-item]').forEach((tile) => {
@@ -452,24 +452,21 @@ const BRIEFING_CATALOG = [
 
   function setTab(tabKey) {
     activeTab = tabKey;
-    document.querySelectorAll('.briefing-tab').forEach((t) => {
-      t.classList.toggle('is-active', t.dataset.briefingTab === tabKey);
+    document.querySelectorAll('[data-quote-tab]').forEach((t) => {
+      t.classList.toggle('is-active', t.dataset.quoteTab === tabKey);
     });
-    renderBriefingItems();
+    renderQuoteItems();
   }
 
   function initInteractiveControls() {
-    // Tabs
-    document.querySelectorAll('.briefing-tab').forEach((tab) => {
-      tab.addEventListener('click', () => setTab(tab.dataset.briefingTab));
+    document.querySelectorAll('[data-quote-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => setTab(tab.dataset.quoteTab));
     });
 
-    // Service card jump links
     document.querySelectorAll('[data-jump-tab]').forEach((link) => {
       link.addEventListener('click', () => setTab(link.dataset.jumpTab));
     });
 
-    // Quick clickable price tiles
     document.querySelectorAll('[data-quick-item]').forEach((tile) => {
       tile.addEventListener('click', () => {
         const id = tile.dataset.quickItem;
@@ -486,7 +483,6 @@ const BRIEFING_CATALOG = [
       });
     });
 
-    // Inputs
     ['quote-name', 'quote-city', 'quote-neighborhood', 'quote-details'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -494,7 +490,6 @@ const BRIEFING_CATALOG = [
       el.addEventListener('change', syncAll);
     });
 
-    // Copy & Clear
     const copyBtn = document.getElementById('copy-quote-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
@@ -508,7 +503,7 @@ const BRIEFING_CATALOG = [
       });
     }
 
-    const clearBtn = document.getElementById('clear-briefing-btn');
+    const clearBtn = document.getElementById('clear-quote-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         if (selectedItems.size === 0) return;
@@ -541,8 +536,105 @@ const BRIEFING_CATALOG = [
     });
   }
 
+  // Animated Minimalist Map: Brasil -> Minas Gerais -> Grande BH & Cities
+  function initRegionMap() {
+    const mapCard = document.getElementById('animated-map-card');
+    const stageBadge = document.getElementById('map-stage-badge');
+    const replayBtn = document.getElementById('map-replay-btn');
+    if (!mapCard) return;
+
+    let timers = [];
+    let hasPlayedOnce = false;
+
+    function clearTimers() {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    }
+
+    function playMapAnimation() {
+      clearTimers();
+      mapCard.classList.remove('is-zooming', 'is-zoomed', 'show-pins');
+      if (stageBadge) stageBadge.textContent = 'Brasil';
+
+      // Force reflow so replaying restarts CSS transition cleanly
+      void mapCard.offsetWidth;
+
+      timers.push(
+        setTimeout(() => {
+          mapCard.classList.add('is-zooming');
+          if (stageBadge) stageBadge.textContent = 'Minas Gerais';
+        }, 550)
+      );
+
+      timers.push(
+        setTimeout(() => {
+          mapCard.classList.add('is-zoomed');
+          if (stageBadge) stageBadge.textContent = 'Aproximando · Grande BH';
+        }, 950)
+      );
+
+      timers.push(
+        setTimeout(() => {
+          mapCard.classList.add('show-pins');
+          if (stageBadge) stageBadge.textContent = 'Grande BH & Vetor Norte';
+        }, 2150)
+      );
+    }
+
+    // Highlight city pin & sync with quote city selector
+    function selectCity(cityName) {
+      document.querySelectorAll('[data-map-city]').forEach((pin) => {
+        pin.classList.toggle('is-highlighted', pin.dataset.mapCity === cityName);
+      });
+      document.querySelectorAll('[data-select-city]').forEach((btn) => {
+        btn.classList.toggle('is-highlighted', btn.dataset.selectCity === cityName);
+      });
+
+      const citySelect = document.getElementById('quote-city');
+      if (citySelect) {
+        const hasOption = Array.from(citySelect.options).some((o) => o.value === cityName);
+        if (hasOption) {
+          citySelect.value = cityName;
+          syncAll();
+        }
+      }
+      showToast(`Região selecionada: ${cityName}`);
+    }
+
+    document.querySelectorAll('[data-map-city]').forEach((pin) => {
+      pin.addEventListener('click', () => selectCity(pin.dataset.mapCity));
+    });
+
+    document.querySelectorAll('[data-select-city]').forEach((btn) => {
+      btn.addEventListener('click', () => selectCity(btn.dataset.selectCity));
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', playMapAnimation);
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !hasPlayedOnce) {
+              hasPlayedOnce = true;
+              playMapAnimation();
+              observer.unobserve(mapCard);
+            }
+          });
+        },
+        { threshold: 0.3 }
+      );
+      observer.observe(mapCard);
+    } else {
+      playMapAnimation();
+    }
+  }
+
   initDirectLinks();
   initHeader();
   initInteractiveControls();
+  initRegionMap();
   syncAll();
 })();
