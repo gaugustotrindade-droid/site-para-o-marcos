@@ -1,234 +1,200 @@
 /**
- * Empreiteira JPS — Marcos Vinicius
- * Configuração centralizada e Briefing Inteligente de Orçamento.
+ * Empreiteira JPS — Marcos Vinicius (v2: Dinâmica & Direta ao Ponto)
  */
 const SITE_CONFIG = {
   brandName: 'Empreiteira JPS',
   ownerName: 'Marcos Vinicius',
   whatsappNumber: '5531996342851',
-  phoneDisplay: '(31) 99634-2851',
-  instagramUrl: 'https://www.instagram.com/empreiteirajps/',
-  instagramHandle: '@empreiteirajps',
 };
 
-/**
- * Catálogo estruturado do Briefing (baseado na precificação por ponto, metro linear, m² ou demanda).
- * Edite os valores de referência (unitPrice) ou adicione novos itens facilmente aqui.
- */
 const BRIEFING_CATALOG = [
-  // Elétrica & Perfil de LED
+  // Elétrica & LED
   {
     id: 'chuveiro',
     category: 'eletrica',
-    categoryLabel: 'Elétrica & LED',
     name: 'Instalação de Chuveiro Elétrico',
     unitSingular: 'ponto',
     unitPlural: 'pontos',
     step: 1,
     defaultQty: 1,
     unitPrice: 450,
-    priceNote: 'ref. R$ 450 / ponto · avaliação elétrica e vedação',
+    note: 'ref. R$ 450 / ponto',
   },
   {
     id: 'tomada_corte',
     category: 'eletrica',
-    categoryLabel: 'Elétrica & LED',
-    name: 'Ponto de Tomada (com corte/rasgo)',
+    name: 'Ponto de Tomada (com corte)',
     unitSingular: 'ponto',
     unitPlural: 'pontos',
     step: 1,
     defaultQty: 1,
     unitPrice: 150,
-    priceNote: 'ref. R$ 150 / ponto · inclui abertura de corte',
+    note: 'ref. R$ 150 / ponto',
   },
   {
     id: 'led_corte',
     category: 'eletrica',
-    categoryLabel: 'Elétrica & LED',
-    name: 'Perfil de LED (com corte no teto/gesso)',
+    name: 'Perfil de LED (embutido c/ corte)',
     unitSingular: 'm',
     unitPlural: 'm',
     step: 1,
     defaultQty: 3,
     unitPrice: 250,
-    priceNote: 'ref. R$ 250 / metro linear · embutido com corte',
+    note: 'ref. R$ 250 / metro linear',
   },
   {
     id: 'led_fixacao',
     category: 'eletrica',
-    categoryLabel: 'Elétrica & LED',
-    name: 'Perfil de LED (apenas fixação / sobrepor)',
+    name: 'Perfil de LED (apenas fixação)',
     unitSingular: 'm',
     unitPlural: 'm',
     step: 1,
     defaultQty: 3,
     unitPrice: 150,
-    priceNote: 'ref. R$ 150 / metro linear · fixação sem corte',
+    note: 'ref. R$ 150 / metro linear',
   },
   {
     id: 'eletrica_geral',
     category: 'eletrica',
-    categoryLabel: 'Elétrica & LED',
-    name: 'Troca de tomada, interruptor, spot ou luminária',
+    name: 'Luminárias, spots ou interruptores',
     unitSingular: 'ponto',
     unitPlural: 'pontos',
     step: 1,
     defaultQty: 2,
     unitPrice: null,
-    priceNote: 'orçamento conforme quantidade e tipo de ponto',
+    note: 'sob avaliação por ponto',
   },
 
   // Hidráulica
   {
     id: 'ducha_higienica',
     category: 'hidraulica',
-    categoryLabel: 'Hidráulica',
     name: 'Instalação de Ducha Higiênica',
     unitSingular: 'ponto',
     unitPlural: 'pontos',
     step: 1,
     defaultQty: 1,
     unitPrice: 350,
-    priceNote: 'ref. R$ 350 / ponto · cuidado técnico com tubulação',
+    note: 'ref. R$ 350 / ponto',
   },
   {
     id: 'hidraulica_geral',
     category: 'hidraulica',
-    categoryLabel: 'Hidráulica',
-    name: 'Torneira, sifão, registro ou reparo de vazamento',
+    name: 'Torneira, sifão, registro ou vazamento',
     unitSingular: 'ponto',
     unitPlural: 'pontos',
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    priceNote: 'sob avaliação conforme o reparo',
+    note: 'sob avaliação',
   },
 
   // Marcenaria
   {
     id: 'corredica',
     category: 'marcenaria',
-    categoryLabel: 'Marcenaria',
-    name: 'Troca de Corrediças / Dobradiças de Armários',
+    name: 'Troca de Corrediças / Dobradiças',
     unitSingular: 'peça',
     unitPlural: 'peças',
     step: 1,
     defaultQty: 2,
     unitPrice: null,
-    priceNote: 'por peça ou pacote de ajustes na visita',
+    note: 'por peça ou pacote',
   },
   {
     id: 'porta_madeira',
     category: 'marcenaria',
-    categoryLabel: 'Marcenaria',
-    name: 'Instalação ou Ajuste de Porta de Madeira',
+    name: 'Instalação / Ajuste de Porta de Madeira',
     unitSingular: 'porta',
     unitPlural: 'portas',
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    priceNote: 'sob avaliação (folha, fechadura ou empeno)',
+    note: 'sob avaliação',
   },
   {
     id: 'marcenaria_medida',
     category: 'marcenaria',
-    categoryLabel: 'Marcenaria',
-    name: 'Painel Ripado, Prateleiras ou Marcenaria Sob Medida',
+    name: 'Painel Ripado ou Móvel Sob Medida',
     unitSingular: 'projeto',
     unitPlural: 'projetos',
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    priceNote: 'sob medição no local ou pelas medidas',
+    note: 'sob medição',
   },
 
-  // Pedreiro, Pintura & Empreitada
+  // Pedreiro & Pintura
   {
     id: 'porcelanato',
     category: 'obra',
-    categoryLabel: 'Pedreiro & Pintura',
-    name: 'Assentamento de Porcelanato / Piso / Revestimento',
+    name: 'Porcelanato / Piso / Revestimento',
     unitSingular: 'm²',
     unitPlural: 'm²',
     step: 5,
     defaultQty: 15,
     unitPrice: null,
-    priceNote: 'cobrança por m² · informe a área aproximada',
-  },
-  {
-    id: 'alvenaria',
-    category: 'obra',
-    categoryLabel: 'Pedreiro & Pintura',
-    name: 'Pedreiro — Alvenaria, Reboco, Contrapiso ou Umidade',
-    unitSingular: 'm²',
-    unitPlural: 'm²',
-    step: 5,
-    defaultQty: 10,
-    unitPrice: null,
-    priceNote: 'por m² ou empreitada conforme o serviço',
+    note: 'cobrança por m²',
   },
   {
     id: 'pintura',
     category: 'obra',
-    categoryLabel: 'Pedreiro & Pintura',
-    name: 'Pintura Residencial / Massa Corrida / Cimento Queimado',
+    name: 'Pintura / Massa Corrida / Textura',
     unitSingular: 'm²',
     unitPlural: 'm²',
     step: 10,
     defaultQty: 30,
     unitPrice: null,
-    priceNote: 'cobrança por m² · informe área aproximada',
+    note: 'cobrança por m²',
   },
   {
     id: 'empreitada',
     category: 'obra',
-    categoryLabel: 'Pedreiro & Pintura',
-    name: 'Reforma Completa por Empreitada (Banheiro / Cozinha / Casa)',
+    name: 'Reforma Completa / Empreitada',
     unitSingular: 'ambiente',
     unitPlural: 'ambientes',
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    priceNote: 'proposta fechada com visita técnica',
+    note: 'proposta fechada',
   },
 
-  // Marido de Aluguel / Reparos Gerais
+  // Reparos Gerais
   {
     id: 'instalacoes_gerais',
     category: 'reparos',
-    categoryLabel: 'Reparos Gerais',
-    name: 'Suporte de TV, Prateleiras, Cortinas ou Quadros',
+    name: 'Suporte de TV, Prateleiras ou Cortinas',
     unitSingular: 'item',
     unitPlural: 'itens',
     step: 1,
     defaultQty: 2,
     unitPrice: null,
-    priceNote: 'combo de marido de aluguel na mesma visita',
+    note: 'marido de aluguel',
   },
   {
     id: 'outro_servico',
     category: 'reparos',
-    categoryLabel: 'Reparos Gerais',
-    name: 'Outro reparo ou serviço específico',
+    name: 'Outro reparo residencial',
     unitSingular: 'serviço',
     unitPlural: 'serviços',
     step: 1,
     defaultQty: 1,
     unitPrice: null,
-    priceNote: 'descreva rapidamente nas observações abaixo',
+    note: 'informe no campo de detalhes',
   },
 ];
 
-(function initEmpreiteiraJPS() {
+(function initJPS() {
   'use strict';
 
-  // Map<itemId, quantity>
   const selectedItems = new Map();
-  let activeBriefingTab = 'todos';
+  let activeTab = 'eletrica';
   let toastTimer = null;
 
-  function formatBRL(amount) {
-    return amount.toLocaleString('pt-BR', {
+  const catalogById = new Map(BRIEFING_CATALOG.map((item) => [item.id, item]));
+
+  function formatBRL(v) {
+    return v.toLocaleString('pt-BR', {
       style: 'currency',
       currency: 'BRL',
       maximumFractionDigits: 0,
@@ -236,36 +202,31 @@ const BRIEFING_CATALOG = [
   }
 
   function formatQty(item, qty) {
-    const unit = qty === 1 ? item.unitSingular : item.unitPlural;
-    return `${qty} ${unit}`;
+    return `${qty} ${qty === 1 ? item.unitSingular : item.unitPlural}`;
   }
 
-  function showToast(message) {
+  function showToast(msg) {
     const toast = document.getElementById('toast');
     if (!toast) return;
-    toast.textContent = message;
+    toast.textContent = msg;
     toast.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('is-visible');
-    }, 2400);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
   }
 
-  function applyDirectLinks() {
+  function initDirectLinks() {
     const yearEl = document.getElementById('current-year');
-    if (yearEl) {
-      yearEl.textContent = String(new Date().getFullYear());
-    }
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    const defaultMsg = encodeURIComponent(
-      `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Vi seu site e gostaria de pedir um orçamento.`
+    const msg = encodeURIComponent(
+      `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Vi seu site e quero pedir um orçamento.`
     );
-    const directUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${defaultMsg}`;
+    const url = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${msg}`;
 
-    document.querySelectorAll('[data-wa-direct]').forEach((link) => {
-      link.setAttribute('href', directUrl);
-      link.setAttribute('target', '_blank');
-      link.setAttribute('rel', 'noopener noreferrer');
+    document.querySelectorAll('[data-wa-direct]').forEach((a) => {
+      a.setAttribute('href', url);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener noreferrer');
     });
   }
 
@@ -275,19 +236,16 @@ const BRIEFING_CATALOG = [
     const drawer = document.getElementById('mobile-drawer');
 
     if (header) {
-      const onScroll = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > 12);
-      };
+      const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 10);
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 
     if (toggle && drawer) {
       toggle.addEventListener('click', () => {
-        const isOpen = drawer.classList.toggle('is-open');
-        toggle.setAttribute('aria-expanded', String(isOpen));
+        const open = drawer.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(open));
       });
-
       drawer.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => {
           drawer.classList.remove('is-open');
@@ -297,39 +255,17 @@ const BRIEFING_CATALOG = [
     }
   }
 
-  function initServiceFilters() {
-    const buttons = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('.service-card');
-
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter;
-        buttons.forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-
-        cards.forEach((card) => {
-          const matches = filter === 'todos' || card.dataset.category === filter;
-          card.classList.toggle('is-hidden', !matches);
-        });
-      });
-    });
-  }
-
   function renderBriefingItems() {
     const container = document.getElementById('briefing-items-list');
     if (!container) return;
-
     container.innerHTML = '';
 
-    BRIEFING_CATALOG.forEach((item) => {
+    BRIEFING_CATALOG.filter((item) => item.category === activeTab).forEach((item) => {
       const qty = selectedItems.get(item.id) || 0;
       const isSelected = qty > 0;
-      const isVisible = activeBriefingTab === 'todos' || item.category === activeBriefingTab;
 
       const row = document.createElement('div');
-      row.className = `briefing-item${isSelected ? ' is-selected' : ''}${isVisible ? '' : ' is-hidden'}`;
-      row.dataset.itemId = item.id;
-      row.dataset.category = item.category;
+      row.className = `briefing-item${isSelected ? ' is-selected' : ''}`;
 
       const info = document.createElement('div');
       info.className = 'briefing-item-info';
@@ -341,69 +277,61 @@ const BRIEFING_CATALOG = [
       const metaEl = document.createElement('span');
       metaEl.className = 'briefing-item-meta';
       if (item.unitPrice) {
-        metaEl.innerHTML = `<strong>${formatBRL(item.unitPrice)} / ${item.unitSingular}</strong> · ${item.priceNote.replace(/^ref\.\s*R\$\s*\d+\s*\/\s*[^·]+·\s*/i, '')}`;
+        metaEl.innerHTML = `<strong>${formatBRL(item.unitPrice)} / ${item.unitSingular}</strong>`;
       } else {
-        metaEl.textContent = item.priceNote;
+        metaEl.textContent = item.note;
       }
 
       info.appendChild(nameEl);
       info.appendChild(metaEl);
 
       const controls = document.createElement('div');
-      controls.className = 'briefing-item-controls';
-
       if (isSelected) {
         const stepper = document.createElement('div');
         stepper.className = 'stepper';
 
-        const decBtn = document.createElement('button');
-        decBtn.type = 'button';
-        decBtn.className = 'stepper-btn';
-        decBtn.setAttribute('aria-label', `Diminuir quantidade de ${item.name}`);
-        decBtn.textContent = '−';
-        decBtn.addEventListener('click', () => {
+        const dec = document.createElement('button');
+        dec.type = 'button';
+        dec.className = 'stepper-btn';
+        dec.setAttribute('aria-label', `Diminuir ${item.name}`);
+        dec.textContent = '−';
+        dec.addEventListener('click', () => {
           const next = qty - item.step;
-          if (next <= 0) {
-            selectedItems.delete(item.id);
-          } else {
-            selectedItems.set(item.id, next);
-          }
-          renderBriefingItems();
-          syncPreview();
+          if (next <= 0) selectedItems.delete(item.id);
+          else selectedItems.set(item.id, next);
+          syncAll();
         });
 
-        const valEl = document.createElement('span');
-        valEl.className = 'stepper-val';
-        valEl.textContent = formatQty(item, qty);
+        const val = document.createElement('span');
+        val.className = 'stepper-val';
+        val.textContent = formatQty(item, qty);
 
-        const incBtn = document.createElement('button');
-        incBtn.type = 'button';
-        incBtn.className = 'stepper-btn';
-        incBtn.setAttribute('aria-label', `Aumentar quantidade de ${item.name}`);
-        incBtn.textContent = '+';
-        incBtn.addEventListener('click', () => {
+        const inc = document.createElement('button');
+        inc.type = 'button';
+        inc.className = 'stepper-btn';
+        inc.setAttribute('aria-label', `Aumentar ${item.name}`);
+        inc.textContent = '+';
+        inc.addEventListener('click', () => {
           selectedItems.set(item.id, qty + item.step);
-          renderBriefingItems();
-          syncPreview();
+          syncAll();
         });
 
-        stepper.appendChild(decBtn);
-        stepper.appendChild(valEl);
-        stepper.appendChild(incBtn);
+        stepper.appendChild(dec);
+        stepper.appendChild(val);
+        stepper.appendChild(inc);
         controls.appendChild(stepper);
       } else {
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'add-item-btn';
-        addBtn.id = `brief-add-${item.id}`;
-        addBtn.textContent = '+ Incluir';
-        addBtn.addEventListener('click', () => {
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'add-item-btn';
+        add.id = `brief-add-${item.id}`;
+        add.textContent = '+ Incluir';
+        add.addEventListener('click', () => {
           selectedItems.set(item.id, item.defaultQty);
-          renderBriefingItems();
-          syncPreview();
+          syncAll();
           showToast(`Incluído: ${item.name}`);
         });
-        controls.appendChild(addBtn);
+        controls.appendChild(add);
       }
 
       row.appendChild(info);
@@ -412,154 +340,170 @@ const BRIEFING_CATALOG = [
     });
   }
 
-  function buildBriefingMessage() {
+  function buildMessage() {
     const name = (document.getElementById('quote-name')?.value || '').trim();
     const city = document.getElementById('quote-city')?.value || 'Grande BH';
-    const neighborhood = (document.getElementById('quote-neighborhood')?.value || '').trim();
-    const property = document.getElementById('quote-property')?.value || '';
+    const hood = (document.getElementById('quote-neighborhood')?.value || '').trim();
     const details = (document.getElementById('quote-details')?.value || '').trim();
 
     const lines = [];
     lines.push(
       name
-        ? `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Me chamo ${name} e montei meu briefing pelo site:`
-        : `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Montei meu briefing de orçamento pelo site:`
+        ? `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Sou ${name} e quero um orçamento:`
+        : `Olá ${SITE_CONFIG.ownerName} (${SITE_CONFIG.brandName})! Quero pedir um orçamento:`
     );
 
     if (selectedItems.size > 0) {
       lines.push('');
-      lines.push('*Serviços solicitados:*');
       BRIEFING_CATALOG.forEach((item) => {
         const qty = selectedItems.get(item.id);
         if (!qty) return;
-        const qtyLabel = formatQty(item, qty);
-        if (item.unitPrice) {
-          lines.push(`• ${item.name}: ${qtyLabel} (ref. ${formatBRL(item.unitPrice * qty)})`);
-        } else {
-          lines.push(`• ${item.name}: ${qtyLabel}`);
-        }
+        const qLabel = formatQty(item, qty);
+        lines.push(
+          item.unitPrice
+            ? `• ${item.name}: ${qLabel} (ref. ${formatBRL(item.unitPrice * qty)})`
+            : `• ${item.name}: ${qLabel}`
+        );
       });
     } else {
       lines.push('');
-      lines.push('*Serviço:* Quero conversar sobre um orçamento personalizado.');
+      lines.push('• Quero conversar sobre um serviço.');
     }
 
     lines.push('');
-    lines.push(`*Cidade:* ${city}${neighborhood ? ` — Bairro ${neighborhood}` : ''}`);
-    if (property) {
-      lines.push(`*Imóvel:* ${property}`);
-    }
-
-    if (details) {
-      lines.push('');
-      lines.push(`*Observações:* ${details}`);
-    }
+    lines.push(`📍 ${city}${hood ? ` — ${hood}` : ''}`);
+    if (details) lines.push(`📝 ${details}`);
 
     return lines.join('\n');
   }
 
-  function syncPreview() {
-    const count = selectedItems.size;
+  function syncAll() {
+    renderBriefingItems();
+
+    // Sync clickable price tiles
+    document.querySelectorAll('[data-quick-item]').forEach((tile) => {
+      const id = tile.dataset.quickItem;
+      const isAdded = selectedItems.has(id);
+      tile.classList.toggle('is-selected', isAdded);
+      const act = tile.querySelector('.price-tile-action');
+      if (act) act.textContent = isAdded ? '✓ no pedido' : '+ adicionar';
+    });
+
+    // Sync category tab badges
+    const countsByCat = {};
+    selectedItems.forEach((_, id) => {
+      const item = catalogById.get(id);
+      if (item) countsByCat[item.category] = (countsByCat[item.category] || 0) + 1;
+    });
+    document.querySelectorAll('[data-tab-badge]').forEach((badge) => {
+      const c = countsByCat[badge.dataset.tabBadge] || 0;
+      badge.textContent = String(c);
+      badge.classList.toggle('has-items', c > 0);
+    });
+
+    // Sync counters & floating badge
+    const totalCount = selectedItems.size;
     const pill = document.getElementById('selected-count-pill');
-    if (pill) {
-      pill.textContent = count === 0 ? '0 itens' : count === 1 ? '1 item' : `${count} itens`;
+    if (pill) pill.textContent = totalCount === 1 ? '1 item' : `${totalCount} itens`;
+
+    const floatBadge = document.getElementById('floating-wa-badge');
+    if (floatBadge) {
+      floatBadge.textContent = String(totalCount);
+      floatBadge.classList.toggle('has-items', totalCount > 0);
     }
 
-    const floatingBadge = document.getElementById('floating-wa-badge');
-    if (floatingBadge) {
-      floatingBadge.textContent = String(count);
-      floatingBadge.classList.toggle('has-items', count > 0);
-    }
-
-    // Calculate reference total for items that have unitPrice
+    // Sync reference estimate
     let refTotal = 0;
-    let hasPricedItem = false;
-    let hasCustomItem = false;
-
-    BRIEFING_CATALOG.forEach((item) => {
-      const qty = selectedItems.get(item.id);
-      if (!qty) return;
+    let hasPriced = false;
+    let hasCustom = false;
+    selectedItems.forEach((qty, id) => {
+      const item = catalogById.get(id);
+      if (!item) return;
       if (item.unitPrice) {
         refTotal += item.unitPrice * qty;
-        hasPricedItem = true;
+        hasPriced = true;
       } else {
-        hasCustomItem = true;
+        hasCustom = true;
       }
     });
 
     const estBox = document.getElementById('estimate-box');
     const estVal = document.getElementById('estimate-value');
-    const estNote = document.getElementById('estimate-footnote');
-
-    if (estBox && estVal && estNote) {
-      estBox.classList.toggle('is-visible', hasPricedItem);
-      if (hasPricedItem) {
-        estVal.textContent = hasCustomItem ? `${formatBRL(refTotal)} + itens sob avaliação` : formatBRL(refTotal);
-        estNote.textContent = hasCustomItem
-          ? 'Soma inicial apenas dos itens com valor de referência. Os demais itens (por m² ou sob medição) serão incluídos no orçamento final no WhatsApp.'
-          : 'Estimativa inicial de referência — valor final confirmado pelo Marcos Vinicius após análise do local/fotos.';
+    if (estBox && estVal) {
+      estBox.classList.toggle('is-visible', hasPriced);
+      if (hasPriced) {
+        estVal.textContent = hasCustom ? `${formatBRL(refTotal)} + sob avaliação` : formatBRL(refTotal);
       }
     }
 
-    const message = buildBriefingMessage();
-    const previewEl = document.getElementById('whatsapp-preview');
-    if (previewEl) {
-      previewEl.textContent = message;
-    }
+    // Sync WhatsApp preview & link
+    const msg = buildMessage();
+    const preview = document.getElementById('whatsapp-preview');
+    if (preview) preview.textContent = msg;
 
-    const waBtn = document.getElementById('send-whatsapp-btn');
-    if (waBtn) {
-      waBtn.setAttribute(
+    const sendBtn = document.getElementById('send-whatsapp-btn');
+    if (sendBtn) {
+      sendBtn.setAttribute(
         'href',
-        `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`
+        `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`
       );
     }
   }
 
-  function setBriefingTab(tabKey) {
-    activeBriefingTab = tabKey;
+  function setTab(tabKey) {
+    activeTab = tabKey;
     document.querySelectorAll('.briefing-tab').forEach((t) => {
       t.classList.toggle('is-active', t.dataset.briefingTab === tabKey);
     });
     renderBriefingItems();
   }
 
-  function initBriefingBuilder() {
+  function initInteractiveControls() {
+    // Tabs
     document.querySelectorAll('.briefing-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        setBriefingTab(tab.dataset.briefingTab);
-      });
+      tab.addEventListener('click', () => setTab(tab.dataset.briefingTab));
     });
 
-    // Jump links from Service & Pricing sections filter the briefing automatically
+    // Service card jump links
     document.querySelectorAll('[data-jump-tab]').forEach((link) => {
-      link.addEventListener('click', () => {
-        setBriefingTab(link.dataset.jumpTab);
+      link.addEventListener('click', () => setTab(link.dataset.jumpTab));
+    });
+
+    // Quick clickable price tiles
+    document.querySelectorAll('[data-quick-item]').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const id = tile.dataset.quickItem;
+        const item = catalogById.get(id);
+        if (!item) return;
+        if (selectedItems.has(id)) {
+          selectedItems.delete(id);
+          showToast(`Removido: ${item.name}`);
+        } else {
+          selectedItems.set(id, item.defaultQty);
+          showToast(`Adicionado ao pedido: ${item.name}`);
+        }
+        syncAll();
       });
     });
 
-    ['quote-name', 'quote-city', 'quote-neighborhood', 'quote-property', 'quote-details'].forEach((id) => {
+    // Inputs
+    ['quote-name', 'quote-city', 'quote-neighborhood', 'quote-details'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener('input', syncPreview);
-      el.addEventListener('change', syncPreview);
+      el.addEventListener('input', syncAll);
+      el.addEventListener('change', syncAll);
     });
 
+    // Copy & Clear
     const copyBtn = document.getElementById('copy-quote-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
-        const message = buildBriefingMessage();
+        const msg = buildMessage();
         try {
-          await navigator.clipboard.writeText(message);
-          showToast('Resumo do briefing copiado!');
-        } catch {
-          const temp = document.createElement('textarea');
-          temp.value = message;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
+          await navigator.clipboard.writeText(msg);
           showToast('Resumo copiado!');
+        } catch {
+          showToast('Use o botão Enviar no WhatsApp.');
         }
       });
     }
@@ -569,69 +513,36 @@ const BRIEFING_CATALOG = [
       clearBtn.addEventListener('click', () => {
         if (selectedItems.size === 0) return;
         selectedItems.clear();
-        renderBriefingItems();
-        syncPreview();
-        showToast('Briefing limpo.');
+        syncAll();
+        showToast('Pedido limpo.');
       });
     }
 
-    renderBriefingItems();
-    syncPreview();
-  }
-
-  function initFaq() {
+    // FAQ accordion
     const items = document.querySelectorAll('.faq-item');
     items.forEach((item) => {
       const btn = item.querySelector('.faq-question');
-      const answer = item.querySelector('.faq-answer');
-      if (!btn || !answer) return;
-
+      const ans = item.querySelector('.faq-answer');
+      if (!btn || !ans) return;
       btn.addEventListener('click', () => {
-        const isOpen = item.classList.contains('is-open');
-
+        const open = item.classList.contains('is-open');
         items.forEach((other) => {
           if (other !== item) {
             other.classList.remove('is-open');
-            const otherBtn = other.querySelector('.faq-question');
-            const otherAns = other.querySelector('.faq-answer');
-            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-            if (otherAns) otherAns.style.maxHeight = '0px';
+            other.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
+            const oa = other.querySelector('.faq-answer');
+            if (oa) oa.style.maxHeight = '0px';
           }
         });
-
-        item.classList.toggle('is-open', !isOpen);
-        btn.setAttribute('aria-expanded', String(!isOpen));
-        answer.style.maxHeight = !isOpen ? `${answer.scrollHeight + 24}px` : '0px';
+        item.classList.toggle('is-open', !open);
+        btn.setAttribute('aria-expanded', String(!open));
+        ans.style.maxHeight = !open ? `${ans.scrollHeight + 20}px` : '0px';
       });
     });
   }
 
-  function initScrollReveal() {
-    const els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
-    );
-
-    els.forEach((el) => observer.observe(el));
-  }
-
-  applyDirectLinks();
+  initDirectLinks();
   initHeader();
-  initServiceFilters();
-  initBriefingBuilder();
-  initFaq();
-  initScrollReveal();
+  initInteractiveControls();
+  syncAll();
 })();
